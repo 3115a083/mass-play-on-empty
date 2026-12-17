@@ -16,11 +16,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: 3115a083/life-dashboard-card
-          ref: c5fcdc07895c2b2d5a21505864e10eaaeaea3295
+          ref: 05d7cdd1bc42cfbd87d8f9ecc975d13763336245
           persist-credentials: false
       - name: Confirm exact reviewed commit and run all declared tests
         run: |
-          test "$(git rev-parse HEAD)" = "c5fcdc07895c2b2d5a21505864e10eaaeaea3295"
+          test "$(git rev-parse HEAD)" = "05d7cdd1bc42cfbd87d8f9ecc975d13763336245"
           node --version
           node --check dist/life-dashboard-card.js
           npm test
@@ -33,6 +33,6 @@ jobs:
         env:
           INPUT_CATEGORY: plugin
           INPUT_REPOSITORY: 3115a083/life-dashboard-card
-          REPOSITORY_REF: c5fcdc07895c2b2d5a21505864e10eaaeaea3295
+          REPOSITORY_REF: 05d7cdd1bc42cfbd87d8f9ecc975d13763336245
           INPUT_GITHUB_TOKEN: ${{ github.token }}
           INPUT_COMMENT: "false"
