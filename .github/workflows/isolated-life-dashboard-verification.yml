@@ -1,0 +1,38 @@
+name: Isolated Life Dashboard verification
+
+on:
+  push:
+    branches:
+      - review/life-dashboard-validation-2026-12-17
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: 3115a083/life-dashboard-card
+          ref: c5fcdc07895c2b2d5a21505864e10eaaeaea3295
+          persist-credentials: false
+      - name: Confirm exact reviewed commit and run all declared tests
+        run: |
+          test "$(git rev-parse HEAD)" = "c5fcdc07895c2b2d5a21505864e10eaaeaea3295"
+          node --version
+          node --check dist/life-dashboard-card.js
+          npm test
+  hacs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validate exact public Life Dashboard revision with pinned HACS image
+        uses: docker://ghcr.io/hacs/action@sha256:cd00fe11ceb74bd469c8511c32d37020c6bb42542d42d37a75be0878c28912a1
+        env:
+          INPUT_CATEGORY: plugin
+          INPUT_REPOSITORY: 3115a083/life-dashboard-card
+          REPOSITORY_REF: c5fcdc07895c2b2d5a21505864e10eaaeaea3295
+          INPUT_GITHUB_TOKEN: ${{ github.token }}
+          INPUT_COMMENT: "false"
