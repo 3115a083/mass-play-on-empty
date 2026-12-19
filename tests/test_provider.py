@@ -190,6 +190,23 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
                 "itemId": None,
                 "trackName": None, **changes}
 
+    async def test_music_assistant_211_separate_player_protocol(self):
+        """Sonos client now lives on Player.own_protocol rather than on Player."""
+        sonos_protocol = self.bad
+        core_player = SimpleNamespace(
+            player_id=sonos_protocol.player_id,
+            display_name=sonos_protocol.display_name,
+            state=sonos_protocol.state,
+            synced_to=None,
+            own_protocol=sonos_protocol,
+        )
+        self.mass._players[core_player.player_id] = core_player
+        await self.provider.loaded_in_mass()
+        self.assertEqual(len(sonos_protocol.client.listeners), 1)
+        sonos_protocol.client.emit(self.error())
+        await self.mass.settle()
+        self.assertEqual(len(self.mass.player_queues.calls), 1)
+
     async def test_physical_empty_content_error_starts_radio_once(self):
         await self.provider.loaded_in_mass()
         self.bad.client.emit(self.error())
