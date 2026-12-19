@@ -1,0 +1,20 @@
+name: Music Assistant 2.11 community catalog compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-play-on-empty-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  community-catalog:
+    uses: music-assistant/community-catalog/.github/workflows/check-provider.yml@f2c5bb3a0b3a15d3e7bf6e809c071831e2e88d82
+    with:
+      folder: play_on_empty
+      channel: "2.11"
