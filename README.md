@@ -10,6 +10,32 @@ A native [Music Assistant](https://www.music-assistant.io/) **Plugin Provider** 
 
 **Compatibility:** This plugin uses Music Assistant's **internal Sonos S2** client interface. It is not a generic Sonos S1 or multi-brand hardware-button detector. Music Assistant releases can break this integration. Mocked tests are included, but a live speaker acceptance test is still required.
 
+
+## Native Music Assistant 2.11 installation
+
+Music Assistant 2.11 supports community plugins directly in its Marketplace. **Play on Empty is being prepared for the community catalog but has not been approved/listed yet.** The expected installation after admission is:
+
+1. In Music Assistant, open **Marketplace**. As an administrator, enable the **Community catalog** in Discover or the overflow menu.
+2. Open **Settings → Plugins → Add a plugin** or choose the Plugins category in the Marketplace.
+3. Choose **Play on Empty** (Community), install it and open its options.
+4. Select Sonos S2 speakers and enter the fallback Music Assistant radio or playlist URI. Save the settings.
+
+No custom Docker build or Home Assistant App is required for catalog-installed plugins.
+
+### Maintainer checklist
+
+- [x] A catalog-valid top-level `play_on_empty/` provider directory (the older `provider/play_on_empty/` is temporarily retained for legacy bind mounts).
+- [x] Existing MIT license, provider manifest, translations and simulated-device tests.
+- [x] Official Music Assistant community catalog CI check against 2.11.
+- [ ] Verify on the real Music Assistant 2.11 Sonos provider and with a physical Sonos S2 player. The internal `SonosPlayer.client` integration is undocumented and version-sensitive.
+- [ ] Publish a normal GitHub Release, tagged `v0.1.0` or later, not a prerelease.
+- [ ] [Submit the release](https://github.com/music-assistant/community-catalog/issues/new?template=submit-provider.yml) for acceptance by the catalog team.
+
+To test a source branch before admission, use Music Assistant **DEV SERVER** with `Provider repository: 3115a083/mass-play-on-empty@main` (or Docker `ghcr.io/music-assistant/server:dev` with `PROVIDER_REPO` set). Stop the regular MA server and use separate storage. Do not test plugin code against live production data.
+
+See [official community provider instructions](https://contributors.music-assistant.io/providers/building-a-provider/).
+
+
 ## Behavior and safeguards
 
 1. Subscribe to `SonosEventType.PLAYBACK_ERROR` on the existing Sonos S2 player client.
@@ -22,7 +48,7 @@ The plugin **does not auto-play on ordinary idle state changes**. It never overr
 
 ## Configure in Music Assistant
 
-Go to **Settings → Providers → Add Provider → Play on Empty**, then open its options.
+After installation, open **Settings → Plugins → Play on Empty**, then edit its options.
 
 | Option | Function |
 | --- | --- |
@@ -36,9 +62,9 @@ Use a **Music Assistant URI**, not merely a display name, for reliable playback 
 
 For a radio station in the bathroom, select **Speaker Bad** and provide its desired URI. To assign a different station to the kitchen, select that speaker too, save, reopen the provider options and fill its speaker-specific override.
 
-## Install in an independent Docker container
+## Legacy manual bind-mount installation (unnecessary after catalog admission)
 
-Music Assistant scans the installed Python package's providers directory. It does **not** automatically discover provider code placed in the persistent `/data` directory, nor does its normal setup flow install code directly from GitHub.
+Music Assistant's regular Marketplace installs accepted community-catalog releases. A manually bind-mounted provider is still possible but is no longer the preferred method. The stable server does not accept arbitrary GitHub provider URLs.
 
 **1. Clone the repository on the Docker host:**
 
