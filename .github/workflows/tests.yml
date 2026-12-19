@@ -20,8 +20,13 @@ jobs:
         with:
           python-version: "3.14"
       - name: Compile Python
-        run: python -m compileall -q provider tests
+        run: python -m compileall -q play_on_empty tests
       - name: Run behavioral tests
         run: python -m unittest discover -s tests -v
       - name: Check provider manifest
-        run: python -c 'import json; x=json.load(open("provider/play_on_empty/manifest.json")); assert x["type"]=="plugin" and x["domain"]=="play_on_empty" and x["requirements"]==[]'
+        run: python -c 'import json; x=json.load(open("play_on_empty/manifest.json")); assert x["type"]=="plugin" and x["domain"]=="play_on_empty" and x["requirements"]==[]'
+      - name: Check legacy bind-mount and catalog copy are equivalent
+        run: |
+          cmp provider/play_on_empty/__init__.py play_on_empty/__init__.py
+          cmp provider/play_on_empty/logic.py play_on_empty/logic.py
+          cmp provider/play_on_empty/strings.json play_on_empty/strings.json
