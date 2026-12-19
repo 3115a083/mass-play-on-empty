@@ -15,7 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDER_DIR = ROOT / "provider" / "play_on_empty"
+PROVIDER_DIR = ROOT / "play_on_empty"
 
 
 def _stub(name: str) -> types.ModuleType:
@@ -30,8 +30,7 @@ def load_plugin():
         "aiosonos", "aiosonos.const", "music_assistant_models",
         "music_assistant_models.config_entries", "music_assistant_models.enums",
         "music_assistant", "music_assistant.models", "music_assistant.models.plugin",
-        "provider",
-    ):
+     ):
         if name not in sys.modules:
             _stub(name)
 
@@ -87,11 +86,9 @@ def load_plugin():
     enums.PlaybackState = PlaybackState
     enums.QueueOption = QueueOption
     sys.modules["music_assistant.models.plugin"].PluginProvider = PluginProvider
-    sys.modules["provider"].__path__ = [str(ROOT / "provider")]
-
-    sys.modules.pop("provider.play_on_empty", None)
-    sys.modules.pop("provider.play_on_empty.logic", None)
-    plugin = importlib.import_module("provider.play_on_empty")
+    sys.modules.pop("play_on_empty", None)
+    sys.modules.pop("play_on_empty.logic", None)
+    plugin = importlib.import_module("play_on_empty")
     return plugin, EventType
 
 
@@ -302,7 +299,7 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
 class SafetyTests(unittest.TestCase):
     def test_error_and_queue_guards(self):
         plugin, _ = load_plugin()
-        logic = importlib.import_module("provider.play_on_empty.logic")
+        logic = importlib.import_module("play_on_empty.logic")
         self.assertTrue(logic.eligible_error({
             "errorCode": "ERROR_PLAYBACK_NO_CONTENT", "reason": "ERROR_NO_CONTENT",
         }))
@@ -317,7 +314,7 @@ class SafetyTests(unittest.TestCase):
 
     def test_input_validation(self):
         load_plugin()
-        logic = importlib.import_module("provider.play_on_empty.logic")
+        logic = importlib.import_module("play_on_empty.logic")
         self.assertEqual(logic.normalize_players("RINCON_BAD"), set())
         self.assertEqual(logic.normalize_players([" RINCON_BAD ", None]), {"RINCON_BAD"})
         self.assertEqual(logic.safe_media_uri(" \nradio://x "), "")
