@@ -63,9 +63,26 @@ class PlayOnEmptyProvider(PluginProvider):
     def _selected_ids(self) -> set[str]:
         return normalize_players(self.get_config_value(CONF_PLAYERS, []))
 
+    @staticmethod
+    def _sonos_protocol(player: Any) -> Any | None:
+        """Resolve the Sonos protocol from an MA 2.11 Player model.
+
+        In MA 2.11 players and provider-specific protocols are separate objects.
+        Fall back to the old combined player shape for legacy MA installations.
+        """
+        protocol = getattr(player, "own_protocol", None)
+        if protocol is None and getattr(player, "client", None) is not None:
+            protocol = player
+        if (
+            protocol is None or
+            getattr(getattr(protocol, "provider", None), "domain", None) != "sonos"
+        ):
+            return None
+        return protocol
+
     def _player(self, player_id: str) -> Any | None:
         player = self.mass.players.get_player(player_id)
-        if player is None or getattr(getattr(player, "provider", None), "domain", None) != "sonos":
+        if player is None or self._sonos_protocol(player) is None:
             return None
         return player
 
@@ -75,7 +92,7 @@ class PlayOnEmptyProvider(PluginProvider):
         available = {
             player.player_id: player
             for player in self.mass.players.all_players(False, False)
-            if getattr(getattr(player, "provider", None), "domain", None) == "sonos"
+            if self._sonos_protocol(player) is not None
         }
         # Keep temporarily unavailable selections visible when editing settings.
         player_options = [
@@ -150,7 +167,12 @@ class PlayOnEmptyProvider(PluginProvider):
     def _refresh_subscription(self, player_id: str) -> None:
         """Maintain exactly one callback per currently connected Sonos client."""
         player = self._player(player_id)
-        client = getattr(player, "client", None) if player and getattr(player, "connected", False) else None
+        protocol = self._sonos_protocol(player) if player else None
+        client = (
+            getattr(protocol, "client", None)
+            if protocol is not None and getattr(protocol, "connected", False)
+            else None
+        )
         existing = self._subscriptions.get(player_id)
         if existing is not None and existing[0] is client:
             return
@@ -201,7 +223,8 @@ class PlayOnEmptyProvider(PluginProvider):
             if self._closing or player_id not in self._selected_ids():
                 return
             player = self._player(player_id)
-            if player is None or not getattr(player, "connected", False):
+            protocol = self._sonos_protocol(player) if player is not None else None
+            if protocol is None or not getattr(protocol, "connected", False):
                 return
             # Do not act on synced group members; only group coordinators emit
             # the active Sonos playback error.
